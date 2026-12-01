@@ -1,0 +1,57 @@
+# @iotflows/mtconnect
+
+Watch an MTConnect agent for each machine's execution state and the parts it makes. No dependencies.
+
+```bash
+npm install @iotflows/mtconnect
+```
+
+Requires Node.js 20+.
+
+```js
+const { MTConnectAgent } = require('@iotflows/mtconnect');
+
+const agent = new MTConnectAgent('https://demo.mtconnect.org');
+
+agent.on('execution', (e) => console.log(e.device, e.state));          // OKUMA RUNNING
+agent.on('parts', (e) => console.log(e.device, e.count, e.program));    // OKUMA 1 IMTS-2022-1E-MM.MIN
+
+agent.start();
+// agent.stop();
+```
+
+## Events
+
+| Event        | Payload | When |
+|--------------|---------|------|
+| `execution`  | `{ device, state, execution, mode, timestamp }` | A machine's state changes. On start, one event per machine with its current state. |
+| `parts`      | `{ device, count, program, timestamp }` | A machine made `count` parts. `program` is "program - comment". |
+| `connect`    | | The agent is reachable (on start, and again after an outage). |
+| `disconnect` | `error` | The agent is unreachable. Every machine then gets an `execution` event with `UNKNOWN`. |
+
+`device` is the MTConnect device name. `timestamp` is the agent's time for the change. It's undefined for the initial state, because that may be hours old.
+
+## How it decides
+
+**State**
+- `Execution` `ACTIVE` → `RUNNING`.
+- `UNAVAILABLE`, or the agent can't be reached → `UNKNOWN`.
+- Anything else (`READY`, `INTERRUPTED`, `FEED_HOLD`, …) → `STOPPED`.
+- With `automaticOnly: true`, `ACTIVE` only counts as `RUNNING` when `ControllerMode` is `AUTOMATIC`.
+
+**Parts**
+- Every increase of `PartCount` is counted. `TARGET`, `REMAINING`, `BAD`, `ABORTED` and `FAILED` counters are ignored.
+- If the counter goes down, it was reset, so its new value is counted as new parts.
+- After an outage, parts made in the meantime are counted.
+- Machines without a `PartCount` count one part each time `Execution` becomes `PROGRAM_COMPLETED`.
+
+It reads `/current` once, then every change through `/sample`, so brief states between polls (like a 0.25 s `PROGRAM_COMPLETED`) aren't missed. Only the five data items it uses are requested.
+
+## Options
+
+```js
+new MTConnectAgent(url, {
+  interval: 2000,       // poll every 2 s
+  automaticOnly: false,
+});
+```

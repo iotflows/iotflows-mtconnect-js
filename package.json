@@ -1,0 +1,25 @@
+{
+  "name": "@iotflows/mtconnect",
+  "version": "1.0.0",
+  "description": "Simple MTConnect client: watch an agent for machine execution state and parts made.",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/unit.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mtconnect",
+    "cnc",
+    "machine-monitoring",
+    "oee",
+    "iotflows"
+  ],
+  "homepage": "https://iotflows.com",
+  "license": "Apache-2.0"
+}
