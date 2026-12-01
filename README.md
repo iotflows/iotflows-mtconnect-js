@@ -47,6 +47,25 @@ agent.start();
 
 It reads `/current` once, then every change through `/sample`, so brief states between polls (like a 0.25 s `PROGRAM_COMPLETED`) aren't missed. Only the five data items it uses are requested.
 
+## Send to IoTFlows
+
+With [`@iotflows/device`](https://www.npmjs.com/package/@iotflows/device):
+
+```js
+const { IoTFlowsDevice } = require('@iotflows/device');
+const { MTConnectAgent } = require('@iotflows/mtconnect');
+
+const iotflows = new IoTFlowsDevice({ username: 'dev_xxxxxxxx', password: 'xxxxxxxx' });
+await iotflows.connect();
+
+const agent = new MTConnectAgent('http://192.168.1.50:5000');
+agent.on('execution', (e) => iotflows.asset(e.device).execution(e.state));
+agent.on('parts', (e) => iotflows.asset(e.device).count(e.count, e.program ? { part_name: e.program } : {}));
+agent.start();
+```
+
+This assumes each IoTFlows asset has the same name as its MTConnect device. For a ready-to-run version with a config file, name mapping and logging, see [iotflows-mtconnect-gateway](https://github.com/iotflows/iotflows-mtconnect-gateway).
+
 ## Options
 
 ```js
