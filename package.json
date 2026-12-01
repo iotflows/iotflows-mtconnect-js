@@ -1,6 +1,6 @@
 {
   "name": "@iotflows/mtconnect",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Simple MTConnect client: watch an agent for machine execution state and parts made.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
